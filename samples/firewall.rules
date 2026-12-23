@@ -1,0 +1,25 @@
+! ============================================================
+! Edge firewall ACL - PERIMETER-IN (inbound on outside interface)
+! Export from core-fw-01, reviewed for the quarterly hardening check
+! ============================================================
+access-list PERIMETER-IN remark Allow public web traffic to DMZ
+10 permit tcp any host 172.16.10.20 eq 443
+20 permit tcp any host 172.16.10.20 eq 80
+access-list PERIMETER-IN remark Remote access for administrators
+30 permit tcp any host 10.10.5.10 eq 22
+40 permit tcp any host 10.10.5.20 eq 3389
+50 permit tcp any any eq 23
+access-list PERIMETER-IN remark Database access
+60 permit tcp any host 10.10.20.15 eq 5432
+70 permit tcp 198.51.100.0 0.0.0.255 host 10.10.20.16 eq 3306
+80 permit tcp 10.30.0.0 0.0.255.255 host 10.10.20.15 eq 5432
+access-list PERIMETER-IN remark Temporary vendor rule (change CHG-2231)
+90 permit ip any any
+access-list PERIMETER-IN remark Internal services
+100 deny tcp any host 10.10.5.10 eq 22
+110 permit tcp 10.30.10.0 0.0.0.255 host 10.10.5.10 eq 22
+120 permit udp 10.30.0.0 0.0.255.255 host 10.10.40.53 eq 53
+130 permit tcp 10.30.0.0 0.0.255.255 host 172.16.10.30 eq 8443
+140 deny ip 203.0.113.0 0.0.0.255 any
+150 permit tcp 10.30.20.0 0.0.0.255 host 172.16.10.20 eq 443
+160 permit icmp 10.30.0.0 0.0.255.255 any
